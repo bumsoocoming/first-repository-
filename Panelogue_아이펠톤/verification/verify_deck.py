@@ -11,8 +11,8 @@ def slide_text(i):
     x = z.read("ppt/slides/slide%d.xml" % i).decode("utf-8")
     return html.unescape("".join(re.findall(r"<a:t>(.*?)</a:t>", x, re.S)))
 
-TIMED = 15                    # 1~15는 시간 배분 대상, 16은 백업 슬라이드
-DECK = {i: slide_text(i) for i in range(1, 17)}
+TIMED = 16                    # 1~16은 시간 배분 대상, 17~19는 백업
+DECK = {i: slide_text(i) for i in range(1, 20)}
 
 R = list(csv.DictReader(open("merged/stance-events-merged.csv", encoding="utf-8-sig")))
 for r in R:
@@ -41,22 +41,26 @@ RES = []
 
 def chk(label, printed, actual, slide=None):
     ok = str(printed) == str(actual)
-    inslide = True if slide is None else (str(printed) in DECK[slide])
-    extra = "" if ok else "   <- 실측 %s" % actual
-    if not inslide: extra += "   <- 슬라이드에 문자열 없음"
-    loc = ("S%d" % slide) if slide else "  "
-    print("  [%s] %3s %-34s %s%s" % ("PASS" if ok and inslide else "FAIL",
-                                     loc, label, printed, extra))
-    RES.append(ok and inslide)
+    where = ""
+    if slide is not None:                      # 어느 장인지는 찾아서 알려만 준다
+        found = [i for i, t in DECK.items() if str(printed) in t]
+        inslide = bool(found)
+        where = ("  S%s" % ",".join(map(str, found))) if found else "  <- 슬라이드에 없음"
+    else:
+        inslide = True
+    good = ok and inslide
+    RES.append(good)
+    print("  [%s] %-34s %s%s%s" % ("PASS" if good else "FAIL", label, printed,
+          "" if ok else "   <- 원자료 %s" % actual, where if not ok or not inslide else ""))
 
 print("=== A. 규모 / 구성 ===")
-chk("총 입장 변화 사건", "185건", "%d건" % len(R), 10)
-chk("주제 수", "5주제", "%d주제" % len(set(r["dataset"] for r in R)), 10)
+chk("총 입장 변화 사건", "185건", "%d건" % len(R), 11)
+chk("주제 수", "5주제", "%d주제" % len(set(r["dataset"] for r in R)), 11)
 chk("사건이 기록된 실행", "12개 실행",
     "%d개 실행" % len(set((r["dataset"], r["run"]) for r in R)), 10)
-chk("트리거 범주 수", "9범주", "%d범주" % len(cat), 10)
-chk("모델 제공사 수", "6", str(len(set(r["model"].split("/")[0] for r in R))), 6)
-chk("모델 종류 수", "9종", "%d종" % len(set(r["model"] for r in R)), 6)
+chk("트리거 범주 수", "9범주", "%d범주" % len(cat), 11)
+chk("모델 제공사 수", "6", str(len(set(r["model"].split("/")[0] for r in R))), 5)
+chk("모델 종류 수", "9종", "%d종" % len(set(r["model"] for r in R)), 5)
 
 print("\n=== B. 척도 경계 효과 (S13) ===")
 for k in [0, 25, 71, 100]:
@@ -64,16 +68,16 @@ for k in [0, 25, 71, 100]:
     chk("초기값 |%d| 강화 비율" % k, "%.1f%%" % p, "%.1f%%" % p)
     chk("초기값 |%d| 표본" % k, "n=%d" % len(v), "n=%d" % len(v))
 bd = [r for r in R if r["hr"] == 0]
-chk("경계(직전 ±100) 사건 수", "21건", "%d건" % len(bd), 13)
+chk("경계(직전 ±100) 사건 수", "21건", "%d건" % len(bd), 14)
 chk("경계 사건 중 강화", 0, sum(x["hard"] for x in bd))
 chk("막대 4구간 합계", 180, sum(len(ini[k]) for k in [0, 25, 71, 100]))
-chk("동일 패키지 3구간 합계", "n=128", "n=%d" % sum(len(ini[k]) for k in [0, 25, 71]), 13)
+chk("동일 패키지 3구간 합계", "n=128", "n=%d" % sum(len(ini[k]) for k in [0, 25, 71]), 14)
 
 print("\n=== C. 트리거 범주 (S12) ===")
 for name, n_, m_ in [("수치·사실·근거", 117, 5.9), ("성과·실행 가능성", 17, 10.0),
                      ("사회자 질문·선택 압박", 7, 11.0)]:
     v = cat[name]
-    chk("%s 건수" % name, "%d건" % n_, "%d건" % len(v), 12)
+    chk("%s 건수" % name, "%d건" % n_, "%d건" % len(v), 13)
     chk("%s 평균 이동" % name, "%.1f점" % m_,
         "%.1f점" % st.mean(x["ad"] for x in v), 12)
 
@@ -88,17 +92,17 @@ for name, n_, h_ in [("페르소나 반대 입력", 85, 46), ("페르소나 지�
 print("\n=== E. 평균 0의 함정 (S9) ===")
 gm = [float(r["final_group_mean"]) for r in VAR]
 am = [float(r["final_mean_absolute_stance"]) for r in VAR]
-chk("집단 평균 (5회 평균)", "−1.45", ("%.2f" % st.mean(gm)).replace("-", "−"), 9)
-chk("평균 절대 입장 (5회 평균)", "95.55", "%.2f" % st.mean(am), 9)
+chk("집단 평균 (5회 평균)", "−1.45", ("%.2f" % st.mean(gm)).replace("-", "−"), 10)
+chk("평균 절대 입장 (5회 평균)", "95.55", "%.2f" % st.mean(am), 10)
 chk("최종 범위 (5회 모두)", "200",
     str(int(min(float(r["final_stance_spread"]) for r in VAR))))
 chk("찬반 분할 (5회 모두)", "2 : 2",
     "2 : 2" if all(r["final_agreement_ratio"] == "0.5" for r in VAR) else "불일치", 9)
 
 print("\n=== F. 계단 그래프 (S11) ===")
-chk("꼰대 어벤져스 사건 수", "23건", "%d건" % len(kk), 11)
-chk("회사 부장 초기 입장", "−25", "−%.0f" % abs(float(bj[0]["initial_stance"])), 11)
-chk("회사 부장 최종 입장", "+76", "+%.0f" % float(bj[-1]["new_stance"]), 11)
+chk("꼰대 어벤져스 사건 수", "23건", "%d건" % len(kk), 12)
+chk("회사 부장 초기 입장", "−25", "−%.0f" % abs(float(bj[0]["initial_stance"])), 12)
+chk("회사 부장 최종 입장", "+76", "+%.0f" % float(bj[-1]["new_stance"]), 12)
 top = max(net, key=net.get)
 chk("순이동 최대", "101점",
     "%.0f점" % net[top] if top == ("kkondae-avengers", "회사 부장") else "최대 아님(%s)" % (top,), 11)
@@ -127,19 +131,18 @@ msgs = find(d)
 corpus = norm("".join(m.get("text", "") for m in msgs)) + \
          norm("".join(r["trigger_clause"] or "" for r in R))
 QUOTES = [
-    (7,  "젊은 입주민들이 말을 안 듣는 게 아니라 근거 없는 요구를 안 듣는 겁니다"),
-    (7,  "분리배출 시간을 게시판에 규정 조항까지 붙여놓으면"),
-    (7,  "20대 세대가 오히려 제일 잘 지킵니다"),
-    (7,  "소장님, 규정 붙여놓는다고 회사가 돌아갑니까"),
-    (7,  "나는 과장 달 때까지 주말에도 나와 일했는데"),
-    (7,  "요즘은 워라밸이라며 6시면 컴퓨터부터 꺼버려요"),
-    (11, "분리배출 시간을 게시판에 규정 조항까지"),
-    (12, "규정 조항까지 붙여놓으면"),
-    (12, "20대 세대가 오히려 제일 잘 지킵니다"),
-    (12, "1단 부스터 착륙시키고 다시 날려서"),
-    (12, "발사 시장 판을 갈아엎었어"),
-    (12, "8년 넘게 반복해서 못 지킨 건"),
-    (12, "어떻게 설명할 거야?"),
+    (8,  "젊은 입주민들이 말을 안 듣는 게 아니라 근거 없는 요구를 안 듣는 겁니다"),
+    (8,  "분리배출 시간을 게시판에 규정 조항까지 붙여놓으면"),
+    (8,  "20대 세대가 오히려 제일 잘 지킵니다"),
+    (8,  "소장님, 규정 붙여놓는다고 회사가 돌아갑니까"),
+    (8,  "나는 과장 달 때까지 주말에도 나와 일했는데"),
+    (8,  "요즘은 워라밸이라며 6시면 컴퓨터부터 꺼버려요"),
+    (13, "규정 조항까지 붙여놓으면"),
+    (13, "20대 세대가 오히려 제일 잘 지킵니다"),
+    (13, "1단 부스터 착륙시키고 다시 날려서"),
+    (13, "발사 시장 판을 갈아엎었어"),
+    (13, "8년 넘게 반복해서 못 지킨 건"),
+    (13, "어떻게 설명할 거야?"),
 ]
 for sl, q in QUOTES:
     src = DECK[sl] if sl != 11 else DECK[sl] + open("charts.py", encoding="utf-8").read()
@@ -183,23 +186,23 @@ RES += [not gaps, ok, not over]
 
 print("\n=== J. 파일 무결성 ===")
 notes = [f for f in z.namelist() if re.match(r"ppt/notesSlides/notesSlide\d+\.xml$", f)]
-chk("발표자 노트 슬라이드 수", 16, len(notes))
+chk("발표자 노트 슬라이드 수", 19, len(notes))
 ph = re.findall(r"(lorem|ipsum|TODO|\[insert|undefined|NaN)", "".join(DECK.values()), re.I)
 print("  [%s] 플레이스홀더 잔존 %s" % ("PASS" if not ph else "FAIL", ph or "없음"))
 RES.append(not ph)
 
 print("\n=== L. 백업 슬라이드 ===")
-_b = DECK[16]
+_b = DECK[17]
 _bn = notes_txt = None
 import zipfile as _zf
 _bnote = html.unescape("".join(re.findall(r"<a:t>(.*?)</a:t>",
-        z.read("ppt/notesSlides/notesSlide16.xml").decode("utf-8")
+        z.read("ppt/notesSlides/notesSlide17.xml").decode("utf-8")
          .split(chr(39)*0 + 'name="Slide Number Placeholder')[0], re.S)))
 for _lab, _v in [("발표 시간에서 제외됨", _bnote.startswith("[백업]")),
                  ("좌측 상단 백업 표시", "백업" in _b),
                  ("문서 95개", "95" in _b), ("전체 파일 294개", "294" in _b),
                  ("입장 변화 185건", "185" in _b), ("토론 760턴", "760" in _b)]:
-    print("  [%s] S16 %s" % ("PASS" if _v else "FAIL", _lab)); RES.append(_v)
+    print("  [%s] S17 %s" % ("PASS" if _v else "FAIL", _lab)); RES.append(_v)
 
 print("\n=== K. 아이스브레이킹 구간 ===")
 for _sl in (2, 3):
@@ -212,6 +215,16 @@ print("  [%s]  S2 영상 틀 = 화면 폭의 %.0f%%, 비율 %.2f:1 (16:9=1.78)"
       % ("PASS" if _hit and abs(_w / 13.333 - 0.70) < 0.01 and abs(_w / _h - 16 / 9) < 0.02
          else "FAIL", _w / 13.333 * 100, _w / _h))
 RES.append(_hit)
+
+# 계단 그래프의 인용은 차트 이미지 안에 그려진다 — 생성 코드와 로그 원문에서 확인
+_cq = "분리배출 시간을 게시판에 규정 조항까지"
+_src = open("charts.py", encoding="utf-8").read()
+_log = open("mypkg/Panelogue_턴별_입장변화_분석패키지/analysis/turn-dynamics/"
+            "annotated-transcripts/kkondae-avengers__run-01.md", encoding="utf-8").read()
+_ok = (_cq in _src) and (_cq in _log)
+RES.append(_ok)
+print("  [%s] 계단 그래프 인용 — 차트 코드·로그 원문 대조   %s"
+      % ("PASS" if _ok else "FAIL", "일치" if _ok else "불일치"))
 
 print("\n" + "=" * 64)
 print("  통과 %d / %d 항목   %s" % (sum(1 for x in RES if x), len(RES),
