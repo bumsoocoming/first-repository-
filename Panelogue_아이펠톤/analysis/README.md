@@ -15,6 +15,7 @@ stanceHistory  ⋈  influencedByMessageIds  ⋈  messages
 | `turn-dynamics_머스크·VAR/` | 팀원 | 머스크 5회 · VAR 5회 | 52 | 300턴 로컬 JSON |
 | `turn-dynamics_사회자없는3주제/` | — | 세계평화 · 운동장 · 꼰대 | 133 | 300턴 로컬 JSON |
 | `merged_185건/` | — | 위 둘을 병합 | **185** | 5주제 · 12개 실행 |
+| `코더간일치도/` | — | 무작위 37건 2인 독립 코딩 | 37 | 위 185건의 20% |
 
 두 패키지는 **동일한 `analyze_turn_dynamics.py` 와 동일한 코드북 v1** 을 썼습니다.
 트리거 범주·반응 패턴 라벨이 그대로 호환되므로 별도 매핑 없이 병합했습니다.

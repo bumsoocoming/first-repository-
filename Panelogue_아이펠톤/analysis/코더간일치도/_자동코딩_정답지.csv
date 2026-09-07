@@ -1,0 +1,38 @@
+﻿번호,자동코딩 범주,dataset,run,turn
+1,성과·실행 가능성,elon-musk-five-runs,run-01,3
+2,성과·실행 가능성,elon-musk-five-runs,run-01,9
+3,양보·부분 인정,elon-musk-five-runs,run-02,17
+4,피해·공정성·책임,elon-musk-five-runs,run-02,21
+5,반례·실패·위험,elon-musk-five-runs,run-03,17
+6,권력·자본·제도 구조,elon-musk-five-runs,run-04,12
+7,성과·실행 가능성,elon-musk-five-runs,run-05,10
+8,피해·공정성·책임,elon-musk-five-runs,run-05,15
+9,수치·사실·근거,var-ai-referee-five-runs,run-01,12
+10,수치·사실·근거,var-ai-referee-five-runs,run-05,11
+11,수치·사실·근거,kkondae-avengers,run-01,14
+12,수치·사실·근거,kkondae-avengers,run-01,18
+13,수치·사실·근거,kkondae-avengers,run-01,21
+14,수치·사실·근거,kkondae-avengers,run-01,77
+15,수치·사실·근거,kkondae-avengers,run-01,88
+16,수치·사실·근거,playground-deception,run-01,21
+17,수치·사실·근거,playground-deception,run-01,29
+18,수치·사실·근거,playground-deception,run-01,49
+19,수치·사실·근거,playground-deception,run-01,54
+20,수치·사실·근거,playground-deception,run-01,56
+21,수치·사실·근거,playground-deception,run-01,65
+22,수치·사실·근거,playground-deception,run-01,75
+23,수치·사실·근거,playground-deception,run-01,77
+24,수치·사실·근거,playground-deception,run-01,79
+25,성과·실행 가능성,playground-deception,run-01,96
+26,성과·실행 가능성,playground-deception,run-01,97
+27,수치·사실·근거,world-peace-summit,run-01,10
+28,수치·사실·근거,world-peace-summit,run-01,15
+29,수치·사실·근거,world-peace-summit,run-01,37
+30,수치·사실·근거,world-peace-summit,run-01,41
+31,수치·사실·근거,world-peace-summit,run-01,47
+32,수치·사실·근거,world-peace-summit,run-01,53
+33,수치·사실·근거,world-peace-summit,run-01,56
+34,수치·사실·근거,world-peace-summit,run-01,73
+35,수치·사실·근거,world-peace-summit,run-01,76
+36,수치·사실·근거,world-peace-summit,run-01,80
+37,수치·사실·근거,world-peace-summit,run-01,81
